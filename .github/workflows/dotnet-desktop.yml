@@ -1,0 +1,27 @@
+name: build-patched
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publish
+        run: dotnet publish Il2CppDumper/Il2CppDumper.csproj -c Release -f net8.0 -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+      - name: Copy config and scripts
+        shell: pwsh
+        run: |
+          $config = Get-ChildItem -Path Il2CppDumper -Recurse -Filter config.json | Select-Object -First 1
+          if ($config) { Copy-Item $config.FullName publish/ -Force }
+          Get-ChildItem -Path Il2CppDumper -Filter *.py | Copy-Item -Destination publish/ -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Il2CppDumper-patched
+          path: publish
