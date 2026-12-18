@@ -203,6 +203,9 @@ namespace Il2CppDumper
         public int interfacesStart;
         public int vtableStart;
         public int interfaceOffsetsStart;
+        public int interfaceOffsetsStart;
+[Version(Min = 29)] public int gameExtraField;
+public ushort method_count;
 
         public ushort method_count;
         public ushort property_count;
